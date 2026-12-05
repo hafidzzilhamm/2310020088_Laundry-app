@@ -1,0 +1,13 @@
+@csrf
+<div class="grid gap-4 md:grid-cols-2">
+    <div><label class="block text-sm font-medium">Kategori</label><select name="category_id" required class="mt-1 w-full rounded border-gray-300"><option value="">Pilih kategori</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected(old('category_id', $service->category_id ?? '') == $category->id)>{{ $category->name }}</option>@endforeach</select>@error('category_id')<p class="text-sm text-red-600">{{ $message }}</p>@enderror</div>
+    <div><label class="block text-sm font-medium">Kode</label><input name="code" required maxlength="40" value="{{ old('code', $service->code ?? '') }}" class="mt-1 w-full rounded border-gray-300">@error('code')<p class="text-sm text-red-600">{{ $message }}</p>@enderror</div>
+    <div><label class="block text-sm font-medium">Nama</label><input name="name" required maxlength="150" value="{{ old('name', $service->name ?? '') }}" class="mt-1 w-full rounded border-gray-300"></div>
+    <div><label class="block text-sm font-medium">Satuan</label><select name="unit" required class="mt-1 w-full rounded border-gray-300">@foreach(\App\Models\Service::UNITS as $unit)<option value="{{ $unit }}" @selected(old('unit', $service->unit ?? 'kg') === $unit)>{{ $unit }}</option>@endforeach</select></div>
+    <div><label class="block text-sm font-medium">Harga dasar (rupiah)</label><input type="number" name="base_price" min="0" required value="{{ old('base_price', $service->base_price ?? 0) }}" class="mt-1 w-full rounded border-gray-300"></div>
+    <div><label class="block text-sm font-medium">Minimum kuantitas</label><input type="number" name="minimum_quantity" min="0" step="0.001" required value="{{ old('minimum_quantity', $service->minimum_quantity ?? 0) }}" class="mt-1 w-full rounded border-gray-300"></div>
+    <div><label class="block text-sm font-medium">Kelipatan kuantitas</label><input type="number" name="quantity_step" min="0.001" step="0.001" required value="{{ old('quantity_step', $service->quantity_step ?? 1) }}" class="mt-1 w-full rounded border-gray-300"></div>
+    <div><label class="block text-sm font-medium">Estimasi waktu (jam)</label><input type="number" name="estimated_hours" min="1" required value="{{ old('estimated_hours', $service->estimated_hours ?? 48) }}" class="mt-1 w-full rounded border-gray-300"></div>
+    <label class="flex items-center gap-2"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $service->is_active ?? true))>Aktif</label>
+</div>
+<button class="mt-5 rounded bg-blue-600 px-4 py-2 text-white">Simpan</button>

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\SetActiveBranch;
+use App\Http\Middleware\EnsureMasterDataAccess;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'branch.active' => SetActiveBranch::class,
+            'master.data' => EnsureMasterDataAccess::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

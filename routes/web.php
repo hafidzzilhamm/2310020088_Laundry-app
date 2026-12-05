@@ -1,8 +1,13 @@
 <?php
 
 use App\Http\Controllers\BranchController;
+use App\Http\Controllers\BranchPriceController;
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ServiceCategoryController;
+use App\Http\Controllers\ServiceController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -11,14 +16,24 @@ Route::get('/', function () {
         : redirect()->route('login');
 });
 
+Route::middleware('auth')->group(function (): void {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
 Route::middleware(['auth', 'branch.active'])->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/branch/switch', [BranchController::class, 'switch'])->name('branch.switch');
 
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::middleware('master.data')->group(function (): void {
+        Route::resource('service-categories', ServiceCategoryController::class)->except('show');
+        Route::resource('services', ServiceController::class)->except('show');
+        Route::resource('branch-prices', BranchPriceController::class)->except('show');
+        Route::resource('payment-methods', PaymentMethodController::class)->except('show');
+    });
 
+    Route::resource('customers', CustomerController::class)->except('show');
 });
 
 require __DIR__.'/auth.php';
