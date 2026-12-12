@@ -1,0 +1,57 @@
+@extends('layouts.app')
+
+@section('title', 'Detail Order')
+
+@section('content')
+    <div class="max-w-5xl mx-auto space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-3">
+            <div>
+                <a href="{{ route('orders.index') }}" class="text-sm text-blue-600 hover:underline">← Kembali ke daftar</a>
+                <h1 class="text-xl font-bold font-mono">{{ $order->order_number }}</h1>
+            </div>
+            <a href="{{ route('orders.print', $order) }}" target="_blank" rel="noopener" class="bg-slate-700 text-white px-3 py-2 rounded text-sm">Cetak nota</a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <section class="bg-white rounded shadow p-4 md:col-span-2 space-y-2">
+                <h2 class="font-semibold">Pelanggan</h2>
+                <div class="text-sm font-medium">{{ $order->customer->name }}</div>
+                <div class="text-sm text-gray-600">{{ $order->customer->phone }}</div>
+                @if($order->customer->address)<div class="text-sm text-gray-600">{{ $order->customer->address }}</div>@endif
+                @if($order->notes)<div class="pt-2 text-sm"><div class="text-xs uppercase text-gray-500">Catatan order</div>{{ $order->notes }}</div>@endif
+            </section>
+            <section class="bg-white rounded shadow p-4">
+                <h2 class="font-semibold mb-2">Info order</h2>
+                <dl class="text-sm space-y-2">
+                    <div class="flex justify-between gap-3"><dt class="text-gray-500">Cabang</dt><dd>{{ $order->branch->name }}</dd></div>
+                    <div class="flex justify-between gap-3"><dt class="text-gray-500">Kasir</dt><dd>{{ $order->createdBy->name }}</dd></div>
+                    <div class="flex justify-between gap-3"><dt class="text-gray-500">Diterima</dt><dd>{{ $order->received_at->format('d-m-Y H:i') }}</dd></div>
+                    <div class="flex justify-between gap-3"><dt class="text-gray-500">Estimasi</dt><dd>{{ $order->estimated_completion_at?->format('d-m-Y H:i') ?? '-' }}</dd></div>
+                    <div class="flex justify-between gap-3"><dt class="text-gray-500">Status</dt><dd>{{ $order->statusLabel() }}</dd></div>
+                    <div class="flex justify-between gap-3"><dt class="text-gray-500">Pembayaran</dt><dd>{{ $order->payment_status }}</dd></div>
+                </dl>
+            </section>
+        </div>
+
+        <div class="bg-white rounded shadow overflow-x-auto">
+            <table class="min-w-full text-sm">
+                <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left">Layanan</th><th class="px-4 py-3 text-right">Qty</th><th class="px-4 py-3 text-right">Harga</th><th class="px-4 py-3 text-right">Subtotal</th><th class="px-4 py-3 text-left">Catatan</th></tr></thead>
+                <tbody>
+                    @foreach($order->items as $item)
+                        <tr class="border-t">
+                            <td class="px-4 py-3">{{ $item->service_name_snapshot }}<div class="text-xs text-gray-500">{{ $item->unit_snapshot }}</div></td>
+                            <td class="px-4 py-3 text-right">{{ rtrim(rtrim(number_format((float) $item->quantity, 3, '.', ','), '0'), '.') }}</td>
+                            <td class="px-4 py-3 text-right whitespace-nowrap">Rp {{ number_format($item->unit_price, 0, ',', '.') }}</td>
+                            <td class="px-4 py-3 text-right whitespace-nowrap">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
+                            <td class="px-4 py-3 text-gray-600">{{ $item->item_notes ?: '-' }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+                <tfoot class="border-t bg-gray-50">
+                    <tr><td colspan="3" class="px-4 py-2 text-right">Subtotal</td><td class="px-4 py-2 text-right">Rp {{ number_format($order->subtotal, 0, ',', '.') }}</td><td></td></tr>
+                    <tr><td colspan="3" class="px-4 py-2 text-right font-semibold">Total</td><td class="px-4 py-2 text-right font-bold">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</td><td></td></tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+@endsection
