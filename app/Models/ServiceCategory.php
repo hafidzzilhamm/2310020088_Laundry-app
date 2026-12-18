@@ -12,11 +12,15 @@ class ServiceCategory extends Model
     /** @use HasFactory<ServiceCategoryFactory> */
     use HasFactory;
 
-    protected $fillable = ['name', 'description', 'sort_order', 'is_active'];
+    protected $fillable = ['name', 'description', 'production_stages', 'sort_order', 'is_active'];
 
     protected function casts(): array
     {
-        return ['sort_order' => 'integer', 'is_active' => 'boolean'];
+        return [
+            'production_stages' => 'array',
+            'sort_order' => 'integer',
+            'is_active' => 'boolean',
+        ];
     }
 
     public function services(): HasMany

@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Service;
 use App\Services\BranchContext;
+use App\Services\ItemStatusService;
 use App\Services\OrderNumberGenerator;
 use App\Services\PricingService;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,6 +23,7 @@ class OrderController extends Controller
 {
     public function __construct(
         private BranchContext $branchContext,
+        private ItemStatusService $itemStatusService,
         private PricingService $pricing,
         private OrderNumberGenerator $numberGenerator,
     ) {}
@@ -193,9 +195,18 @@ class OrderController extends Controller
     public function show(Order $order): View
     {
         $this->guardOrderAccess($order);
-        $order->load(['customer', 'items', 'createdBy', 'branch']);
+        $order->load(['customer', 'items.service.category', 'createdBy', 'branch']);
+        $itemProgress = [];
 
-        return view('orders.show', compact('order'));
+        foreach ($order->items as $item) {
+            $stages = $this->itemStatusService->stagesFor($item);
+            $itemProgress[$item->id] = [
+                'stages' => $stages,
+                'current_index' => array_search($item->status, $stages, true),
+            ];
+        }
+
+        return view('orders.show', compact('order', 'itemProgress'));
     }
 
     public function print(Order $order): View

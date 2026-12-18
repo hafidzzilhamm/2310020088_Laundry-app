@@ -33,6 +33,31 @@
             </section>
         </div>
 
+        <section class="bg-white rounded shadow p-4 space-y-3">
+            <div class="flex justify-between items-center gap-3">
+                <h2 class="font-semibold">Status produksi</h2>
+                <a href="{{ route('production.show', $order) }}" class="text-sm text-blue-600 underline">Kelola produksi</a>
+            </div>
+            <div class="space-y-3">
+                @foreach($order->items as $item)
+                    @php($progress = $itemProgress[$item->id])
+                    <div class="flex flex-col md:flex-row md:items-center gap-3 text-xs">
+                        <div class="md:w-56 shrink-0">
+                            <div class="font-medium">{{ $item->service_name_snapshot }}</div>
+                            <div class="text-gray-500">{{ rtrim(rtrim(number_format((float) $item->quantity, 3, '.', ','), '0'), '.') }} {{ $item->unit_snapshot }}</div>
+                        </div>
+                        <div class="flex gap-1 overflow-x-auto flex-1">
+                            @foreach($progress['stages'] as $index => $stage)
+                                <span class="text-[10px] px-2 py-1 rounded whitespace-nowrap {{ $index === $progress['current_index'] ? 'bg-blue-600 text-white font-semibold' : ($index < $progress['current_index'] ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-500') }}">
+                                    {{ \App\Services\ItemStatusService::LABELS[$stage] ?? $stage }}
+                                </span>
+                            @endforeach
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+
         <div class="bg-white rounded shadow overflow-x-auto">
             <table class="min-w-full text-sm">
                 <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left">Layanan</th><th class="px-4 py-3 text-right">Qty</th><th class="px-4 py-3 text-right">Harga</th><th class="px-4 py-3 text-right">Subtotal</th><th class="px-4 py-3 text-left">Catatan</th></tr></thead>

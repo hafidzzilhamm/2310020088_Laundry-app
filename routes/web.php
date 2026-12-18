@@ -6,6 +6,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentMethodController;
+use App\Http\Controllers\ProductionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ServiceCategoryController;
 use App\Http\Controllers\ServiceController;
@@ -32,6 +33,12 @@ Route::middleware(['auth', 'branch.active'])->group(function (): void {
     Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
     Route::get('/orders/{order}/print', [OrderController::class, 'print'])->name('orders.print');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+
+    Route::get('/production', [ProductionController::class, 'index'])->name('production.index');
+    Route::get('/production/orders/{order}', [ProductionController::class, 'show'])->name('production.show');
+    Route::post('/production/orders/{order}/items/{item}/advance', [ProductionController::class, 'advance'])->name('production.advance');
+    Route::post('/production/orders/{order}/items/{item}/regress', [ProductionController::class, 'regress'])->name('production.regress');
+    Route::post('/production/orders/{order}/handover', [ProductionController::class, 'handover'])->name('production.handover');
 
     Route::middleware('master.data')->group(function (): void {
         Route::resource('service-categories', ServiceCategoryController::class)->except('show');
