@@ -156,13 +156,17 @@ class ProductionController extends Controller
         $this->guardOrderAccess($order);
         $this->authorizeProductionAction();
 
-        $handedOver = DB::transaction(function () use ($order): bool {
+        $handoverResult = DB::transaction(function () use ($order): string {
             $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
 
             if ($lockedOrder->status !== Order::STATUS_READY
                 || ! $lockedOrder->items()->exists()
                 || $lockedOrder->items()->where('status', '!=', OrderItem::STATUS_READY)->exists()) {
-                return false;
+                return 'not_ready';
+            }
+
+            if (! $lockedOrder->isFullyPaid()) {
+                return 'unpaid';
             }
 
             $lockedOrder->update([
@@ -171,10 +175,14 @@ class ProductionController extends Controller
                 'picked_up_at' => now(),
             ]);
 
-            return true;
+            return 'completed';
         }, attempts: 3);
 
-        if (! $handedOver) {
+        if ($handoverResult === 'unpaid') {
+            return back()->with('error', 'Order belum lunas. Catat pelunasan terlebih dahulu.');
+        }
+
+        if ($handoverResult !== 'completed') {
             return back()->with('error', 'Semua item harus siap sebelum order diserahkan.');
         }
 

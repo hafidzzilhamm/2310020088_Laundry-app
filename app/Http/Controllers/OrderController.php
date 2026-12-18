@@ -195,7 +195,10 @@ class OrderController extends Controller
     public function show(Order $order): View
     {
         $this->guardOrderAccess($order);
-        $order->load(['customer', 'items.service.category', 'createdBy', 'branch']);
+        $order->load([
+            'customer', 'items.service.category', 'createdBy', 'branch',
+            'payments.paymentMethod', 'payments.receivedBy',
+        ]);
         $itemProgress = [];
 
         foreach ($order->items as $item) {

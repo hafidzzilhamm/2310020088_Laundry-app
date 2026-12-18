@@ -69,6 +69,34 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function paidAmount(): int
+    {
+        if ($this->relationLoaded('payments')) {
+            return (int) $this->payments
+                ->where('status', Payment::STATUS_SUCCESS)
+                ->sum('amount');
+        }
+
+        return (int) $this->payments()
+            ->where('status', Payment::STATUS_SUCCESS)
+            ->sum('amount');
+    }
+
+    public function remainingAmount(): int
+    {
+        return max(0, (int) $this->total_amount - $this->paidAmount());
+    }
+
+    public function isFullyPaid(): bool
+    {
+        return $this->paidAmount() >= (int) $this->total_amount;
+    }
+
     public static function statusLabels(): array
     {
         return [

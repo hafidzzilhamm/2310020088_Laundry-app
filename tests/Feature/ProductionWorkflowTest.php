@@ -6,6 +6,7 @@ use App\Models\Branch;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\PaymentMethod;
 use App\Models\Role;
 use App\Models\Service;
 use App\Models\ServiceCategory;
@@ -14,6 +15,7 @@ use App\Services\ItemStatusService;
 use Database\Seeders\ItemStatusHistorySeeder;
 use Database\Seeders\ServiceCategorySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
@@ -164,6 +166,13 @@ class ProductionWorkflowTest extends TestCase
         $order = $this->createOrder(['KIL-CS' => '3']);
         $this->moveToReady($order->items->firstOrFail(), app(ItemStatusService::class), $cashier->id);
         $this->assertSame(Order::STATUS_READY, $order->fresh()->status);
+
+        $paymentMethod = PaymentMethod::query()->where('code', 'QRIS')->firstOrFail();
+        $this->post(route('payments.store', $order), [
+            'payment_method_id' => $paymentMethod->id,
+            'amount' => $order->total_amount,
+            'idempotency_key' => (string) Str::uuid(),
+        ])->assertRedirect(route('orders.show', $order));
 
         $this->post(route('production.handover', $order))
             ->assertRedirect(route('orders.show', $order))

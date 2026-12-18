@@ -22,6 +22,7 @@
                 <div class="px-3 pt-4 pb-1 text-xs uppercase tracking-wide text-slate-400">Kasir</div>
                 <a href="{{ route('orders.index') }}" class="block px-3 py-2 rounded {{ request()->routeIs('orders.*') && ! request()->routeIs('orders.create') ? 'bg-slate-700 text-white' : 'text-slate-300 hover:bg-slate-700' }}">Daftar Order</a>
                 <a href="{{ route('orders.create') }}" class="block px-3 py-2 rounded {{ request()->routeIs('orders.create') ? 'bg-slate-700 text-white' : 'text-slate-300 hover:bg-slate-700' }}">Buat Order Baru</a>
+                <a href="{{ route('cash-sessions.index') }}" class="block px-3 py-2 rounded {{ request()->routeIs('cash-sessions.*') ? 'bg-slate-700 text-white' : 'text-slate-300 hover:bg-slate-700' }}">Sesi Kas</a>
 
                 <div class="px-3 pt-4 pb-1 text-xs uppercase tracking-wide text-slate-400">Produksi</div>
                 <a href="{{ route('production.index') }}" class="block px-3 py-2 rounded {{ request()->routeIs('production.*') ? 'bg-slate-700 text-white' : 'text-slate-300 hover:bg-slate-700' }}">Papan Produksi</a>

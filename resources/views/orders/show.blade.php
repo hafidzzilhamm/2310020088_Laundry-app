@@ -34,6 +34,40 @@
         </div>
 
         <section class="bg-white rounded shadow p-4 space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+                <h2 class="font-semibold">Pembayaran</h2>
+                @if($order->remainingAmount() > 0 && $order->status !== \App\Models\Order::STATUS_CANCELLED)
+                    <a href="{{ route('payments.create', $order) }}" class="bg-blue-600 text-white text-sm px-3 py-1 rounded">+ Catat pembayaran</a>
+                @endif
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+                <div><div class="text-xs text-gray-500">Total</div><div class="font-semibold">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</div></div>
+                <div><div class="text-xs text-gray-500">Dibayar</div><div class="font-semibold text-green-700">Rp {{ number_format($order->paidAmount(), 0, ',', '.') }}</div></div>
+                <div><div class="text-xs text-gray-500">Sisa</div><div class="font-semibold {{ $order->remainingAmount() > 0 ? 'text-red-700' : 'text-gray-500' }}">Rp {{ number_format($order->remainingAmount(), 0, ',', '.') }}</div></div>
+            </div>
+            @if($order->payments->isNotEmpty())
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-xs">
+                        <thead class="bg-gray-50"><tr><th class="px-2 py-2 text-left">No. pembayaran</th><th class="px-2 py-2 text-left">Metode</th><th class="px-2 py-2 text-right">Nominal</th><th class="px-2 py-2 text-left">Waktu</th><th class="px-2 py-2 text-left">Kasir</th></tr></thead>
+                        <tbody>
+                            @foreach($order->payments->sortBy('paid_at') as $payment)
+                                <tr class="border-t">
+                                    <td class="px-2 py-2 font-mono">{{ $payment->payment_number }}</td>
+                                    <td class="px-2 py-2">{{ $payment->paymentMethod->name }}</td>
+                                    <td class="px-2 py-2 text-right whitespace-nowrap">Rp {{ number_format($payment->amount, 0, ',', '.') }}</td>
+                                    <td class="px-2 py-2 whitespace-nowrap">{{ $payment->paid_at->format('d-m-Y H:i') }}</td>
+                                    <td class="px-2 py-2">{{ $payment->receivedBy?->name ?? '-' }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <div class="text-xs text-gray-500">Belum ada pembayaran.</div>
+            @endif
+        </section>
+
+        <section class="bg-white rounded shadow p-4 space-y-3">
             <div class="flex justify-between items-center gap-3">
                 <h2 class="font-semibold">Status produksi</h2>
                 <a href="{{ route('production.show', $order) }}" class="text-sm text-blue-600 underline">Kelola produksi</a>
