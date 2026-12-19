@@ -29,3 +29,9 @@ Thumbs.db
 
 # Local nested Laravel copy
 /laundry-app/
+
+# Local AI assistant instructions
+/.agents/skills/
+/.claude/skills/
+/AGENTS.md
+/CLAUDE.md
